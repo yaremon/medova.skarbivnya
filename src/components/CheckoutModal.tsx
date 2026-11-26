@@ -1,33 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { STORE_CONFIG } from '../config/store';
 import { useCart } from '../context/CartContext';
+import {
+  submitOrder,
+  type CreatedOrderResult,
+  type DeliveryMethod,
+  type PaymentChoice,
+} from '../services/orderService';
 
 interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-type DeliveryMethod = 'lviv_pickup' | 'nova_poshta';
-
-interface LocalOrderRecord {
-  id: string;
-  createdAt: string;
-  customerName: string;
-  phone: string;
-  deliveryMethod: DeliveryMethod;
-  deliveryDetails: string;
-  comment: string;
-  totalPriceUah: number;
-  mode: 'local_preview';
-  items: {
-    productName: string;
-    volumeLabel: string;
-    quantity: number;
-    unitPriceUah: number;
-  }[];
-}
-
-const LOCAL_ORDERS_KEY = 'medova_skarbnivnya_local_orders_v1';
 
 export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const { items, totalPriceUah, clearCart } = useCart();
@@ -37,8 +21,18 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('lviv_pickup');
   const [deliveryDetails, setDeliveryDetails] = useState('');
   const [comment, setComment] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+
+  const defaultPaymentChoice: PaymentChoice = !STORE_CONFIG.isLiveMode
+    ? 'local_preview'
+    : STORE_CONFIG.paymentMethods.onlineAcquiring
+      ? 'online_acquiring'
+      : 'iban_transfer';
+
+  const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>(defaultPaymentChoice);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [submittedOrder, setSubmittedOrder] = useState<LocalOrderRecord | null>(null);
+  const [submittedOrder, setSubmittedOrder] = useState<CreatedOrderResult | null>(null);
 
   if (!isOpen) return null;
 
@@ -47,8 +41,9 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     return digits.length >= 10 && digits.length <= 13;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage(null);
 
     if (items.length === 0) {
@@ -71,48 +66,44 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
       return;
     }
 
-    const order: LocalOrderRecord = {
-      id: `LOCAL-${Date.now().toString().slice(-6)}`,
-      createdAt: new Date().toLocaleString('uk-UA'),
-      customerName: customerName.trim(),
-      phone: phone.trim(),
-      deliveryMethod,
-      deliveryDetails:
-        deliveryDetails.trim() ||
-        (deliveryMethod === 'lviv_pickup' ? 'Львів — локальна передача / самовивіз' : ''),
-      comment: comment.trim(),
-      totalPriceUah,
-      mode: 'local_preview',
-      items: items.map((i) => ({
-        productName: i.productName,
-        volumeLabel: i.volumeLabel,
-        quantity: i.quantity,
-        unitPriceUah: i.unitPriceUah,
-      })),
-    };
-
+    setIsSubmitting(true);
     try {
-      const existingRaw = window.localStorage.getItem(LOCAL_ORDERS_KEY);
-      const existing: LocalOrderRecord[] = existingRaw ? JSON.parse(existingRaw) : [];
-      window.localStorage.setItem(
-        LOCAL_ORDERS_KEY,
-        JSON.stringify([order, ...existing])
-      );
-    } catch {
-      // Ігноруємо помилки локального сховища
-    }
+      const created = await submitOrder({
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        deliveryMethod,
+        deliveryDetails:
+          deliveryDetails.trim() ||
+          (deliveryMethod === 'lviv_pickup' ? 'Львів — локальна передача / самовивіз' : ''),
+        comment: comment.trim(),
+        paymentChoice,
+        honeypot,
+        items,
+        totalPriceUah,
+      });
 
-    setSubmittedOrder(order);
-    clearCart();
+      setSubmittedOrder(created);
+      clearCart();
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Сталася помилка під час відправки. Спробуйте ще раз.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleResetAndClose = () => {
+    if (isSubmitting) return;
     setSubmittedOrder(null);
     setErrorMessage(null);
     setCustomerName('');
     setPhone('');
     setDeliveryDetails('');
     setComment('');
+    setHoneypot('');
     onClose();
   };
 
@@ -130,15 +121,16 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             <h2 className="text-lg font-bold">Оформлення замовлення</h2>
             <p className="text-xs text-[#D9822B]">
               {STORE_CONFIG.isLiveMode
-                ? 'Онлайн-оформлення'
+                ? 'Онлайн-оформлення замовлення'
                 : 'Локальний режим · Оплата не списується, ФОП не потрібно'}
             </p>
           </div>
           <button
             type="button"
             onClick={handleResetAndClose}
+            disabled={isSubmitting}
             aria-label="Закрити вікно"
-            className="w-8 h-8 rounded-lg border border-[#333333] hover:border-[#D9822B] flex items-center justify-center text-sm cursor-pointer"
+            className="w-8 h-8 rounded-lg border border-[#333333] hover:border-[#D9822B] flex items-center justify-center text-sm cursor-pointer disabled:opacity-50"
           >
             ✕
           </button>
@@ -150,16 +142,33 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             <div className="space-y-4">
               <div className="rounded-xl border border-emerald-700/25 bg-emerald-950/5 p-4 space-y-1.5">
                 <p className="text-xs uppercase tracking-wider text-emerald-800 font-semibold">
-                  Локальний запис створено
+                  {submittedOrder.mode === 'local_preview'
+                    ? 'Локальний запис створено'
+                    : 'Замовлення прийнято'}
                 </p>
                 <h3 className="text-lg font-bold text-[#1D1D1D]">
                   Заявка № {submittedOrder.id}
                 </h3>
                 <p className="text-sm text-[#5A5550]">
-                  Дані збережено у браузері (`localStorage`) для перевірки сценарію. Реальна
-                  відправка в Telegram, база даних та платіжний шлюз будуть підключені пізніше.
+                  {submittedOrder.mode === 'local_preview'
+                    ? 'Дані збережено у браузері для перевірки. Коли підключиш продакшн-режим, замовлення піде в базу, Telegram та на оплату.'
+                    : 'Ми отримали ваше замовлення та зв’яжемося найближчим часом.'}
                 </p>
               </div>
+
+              {/* Блок реквізитів IBAN (показується автоматично, коли ввімкнено IBAN у конфігу) */}
+              {submittedOrder.paymentChoice === 'iban_transfer' &&
+                STORE_CONFIG.paymentMethods.ibanTransfer && (
+                  <div className="rounded-xl border border-[#D9822B]/40 bg-[#D9822B]/10 p-4 text-xs space-y-1.5">
+                    <div className="font-bold text-sm text-[#1D1D1D]">
+                      Реквізити для оплати за IBAN:
+                    </div>
+                    <p>Отримувач: {STORE_CONFIG.ibanDetails.recipient}</p>
+                    <p className="font-mono break-all">IBAN: {STORE_CONFIG.ibanDetails.iban}</p>
+                    <p>ЄДРПОУ / ІПН: {STORE_CONFIG.ibanDetails.edrpou}</p>
+                    <p>Призначення: Оплата замовлення № {submittedOrder.id}</p>
+                  </div>
+                )}
 
               <div className="rounded-xl border border-[#E5E0D8] bg-white p-4 text-sm space-y-2">
                 <div className="flex justify-between">
@@ -194,12 +203,26 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {/* Інформаційна плашка локального режиму */}
-              <div className="rounded-xl border border-[#D9822B]/35 bg-[#D9822B]/10 p-3.5 text-xs text-[#1D1D1D] leading-relaxed">
-                <strong>Локальний режим:</strong> на цьому етапі немає онлайн-оплати (Plata by
-                Mono / WayForPay) та не вимагається ФОП. Коли вийдеш у продакшн — цей блок
-                підключить реальну оплату без зміни вітрини.
+              {/* Приховане поле антиспаму (honeypot) */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="website_field">Website</label>
+                <input
+                  id="website_field"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
               </div>
+
+              {!STORE_CONFIG.isLiveMode && (
+                <div className="rounded-xl border border-[#D9822B]/35 bg-[#D9822B]/10 p-3.5 text-xs text-[#1D1D1D] leading-relaxed">
+                  <strong>Локальний режим:</strong> на цьому етапі немає онлайн-оплати та не
+                  вимагається ФОП. Перехід на реальний прийом платежів вмикається у{' '}
+                  <code>src/config/store.ts</code>.
+                </div>
+              )}
 
               {errorMessage && (
                 <div className="rounded-xl border border-red-300 bg-red-50 p-3 text-xs text-red-800 font-medium">
@@ -282,6 +305,43 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                 />
               </div>
 
+              {/* Блок вибору оплати з'явиться автоматично, коли ввімкнеш isLiveMode: true */}
+              {STORE_CONFIG.isLiveMode && (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
+                    Спосіб оплати
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {STORE_CONFIG.paymentMethods.onlineAcquiring && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentChoice('online_acquiring')}
+                        className={`p-3 rounded-lg border text-left text-xs font-medium cursor-pointer ${
+                          paymentChoice === 'online_acquiring'
+                            ? 'bg-[#1D1D1D] text-[#FAF8F5] border-[#1D1D1D]'
+                            : 'bg-white text-[#1D1D1D] border-[#E5E0D8]'
+                        }`}
+                      >
+                        Онлайн-оплата карткою / Apple Pay
+                      </button>
+                    )}
+                    {STORE_CONFIG.paymentMethods.ibanTransfer && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentChoice('iban_transfer')}
+                        className={`p-3 rounded-lg border text-left text-xs font-medium cursor-pointer ${
+                          paymentChoice === 'iban_transfer'
+                            ? 'bg-[#1D1D1D] text-[#FAF8F5] border-[#1D1D1D]'
+                            : 'bg-white text-[#1D1D1D] border-[#E5E0D8]'
+                        }`}
+                      >
+                        Оплата за реквізитами IBAN
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
                   Коментар до замовлення
@@ -302,9 +362,10 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-lg bg-[#D9822B] hover:bg-[#C06E1E] text-[#1D1D1D] font-semibold text-sm transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full py-3 rounded-lg bg-[#D9822B] hover:bg-[#C06E1E] disabled:opacity-60 text-[#1D1D1D] font-semibold text-sm transition-colors cursor-pointer"
               >
-                Створити локальну заявку
+                {isSubmitting ? 'Обробка заявки...' : 'Створити локальну заявку'}
               </button>
             </form>
           )}
