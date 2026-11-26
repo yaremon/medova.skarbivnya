@@ -19,6 +19,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
     product.variants[0]?.id ?? ''
   );
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   const selectedVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
@@ -40,28 +41,42 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   return (
     <article className="rounded-2xl border border-[#E5E0D8] bg-white overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#D9822B]/60 transition-colors">
       <div>
-        {/* Верхній візуальний блок картки (до підключення реальних фото у Фазі 2) */}
-        <div className="bg-[#1D1D1D] text-[#FAF8F5] p-5 border-b border-[#333333] relative">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <span className="text-[11px] uppercase tracking-wider text-[#D9822B] font-semibold">
-              {CATEGORY_LABELS[product.category]}
-            </span>
-            {product.badge && (
-              <span className="text-[11px] px-2 py-0.5 rounded bg-[#FAF8F5]/10 text-[#FAF8F5]/85">
-                {product.badge}
-              </span>
-            )}
-          </div>
+        {/* Візуальний блок: реальне фото з public/images або темна вінтажна етикетка */}
+        <div className="bg-[#1D1D1D] text-[#FAF8F5] border-b border-[#333333] relative">
+          {!imageFailed && product.imageUrl && (
+            <div className="h-48 w-full overflow-hidden bg-[#242321]">
+              <img
+                src={product.imageUrl}
+                alt={product.name}
+                loading="lazy"
+                onError={() => setImageFailed(true)}
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+          )}
 
-          <h3
-            className="text-xl font-bold text-[#FAF8F5] leading-snug"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {product.name}
-          </h3>
-          <p className="text-xs text-[#FAF8F5]/60 mt-1">
-            Врожай {product.harvestYear} · Тара: скло / матова кришка
-          </p>
+          <div className="p-5">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <span className="text-[11px] uppercase tracking-wider text-[#D9822B] font-semibold">
+                {CATEGORY_LABELS[product.category]}
+              </span>
+              {product.badge && (
+                <span className="text-[11px] px-2 py-0.5 rounded bg-[#FAF8F5]/10 text-[#FAF8F5]/85">
+                  {product.badge}
+                </span>
+              )}
+            </div>
+
+            <h3
+              className="text-xl font-bold text-[#FAF8F5] leading-snug"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {product.name}
+            </h3>
+            <p className="text-xs text-[#FAF8F5]/60 mt-1">
+              Врожай {product.harvestYear} · Тара: скло / чорна матова кришка
+            </p>
+          </div>
         </div>
 
         {/* Основний контент картки */}
