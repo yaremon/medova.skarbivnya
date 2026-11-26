@@ -1,0 +1,31 @@
+:root {
+  --color-bg-dark: #1D1D1D;
+  --color-bg-light: #FAF8F5;
+  --color-bg-surface: #FFFFFF;
+  --color-accent: #D9822B;
+  --color-accent-hover: #C06E1E;
+  --color-text-on-dark: #FAF8F5;
+  --color-text-on-light: #1D1D1D;
+  --color-text-muted: #5A5550;
+  --color-border-light: #E5E0D8;
+  --color-border-dark: #333333;
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-bg-light);
+    color: var(--color-text-on-light);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-bg-light);
+    color: var(--color-text-on-light);
+    -webkit-font-smoothing: antialiased;
+  }
+}

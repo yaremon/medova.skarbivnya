@@ -4,11 +4,11 @@ export type StockStatus = 'in_stock' | 'preorder' | 'out_of_stock';
 
 export interface ProductVariant {
   id: string;
-  volumeLabel: string; // напр., "100 мл", "250 мл", "1 л", "Набір 3×100 мл"
-  weightGrams: number; // орієнтовна вага нетто для розрахунків доставки
+  volumeLabel: string;
+  weightGrams: number;
   priceUah: number;
   stockStatus: StockStatus;
-  preorderNote?: string; // напр., "Очікуємо відкачку у червні"
+  preorderNote?: string;
 }
 
 export interface Product {
@@ -21,6 +21,6 @@ export interface Product {
   ingredients: string;
   harvestYear: number;
   imageUrl: string;
-  badge?: string; // напр., "Хіт сезону", "Лімітована партія"
+  badge?: string;
   variants: ProductVariant[];
 }
