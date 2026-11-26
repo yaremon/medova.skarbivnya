@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { STORE_CONFIG } from './config/store';
 import { PRODUCTS } from './data/products';
 import type { Product, ProductVariant } from './types/product';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Catalog } from './components/Catalog';
+import { TrustStory } from './components/TrustStory';
+import { FaqSection } from './components/FaqSection';
+import { Footer } from './components/Footer';
 
 export default function App() {
   const [cartItemsCount, setCartItemsCount] = useState(0);
@@ -37,16 +39,11 @@ export default function App() {
       <main className="flex-1">
         <Hero />
         <Catalog products={PRODUCTS} onAddToCart={handleAddToCart} />
+        <TrustStory />
+        <FaqSection />
       </main>
 
-      <footer className="bg-[#1D1D1D] text-[#FAF8F5] py-6 px-4 text-sm">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>{STORE_CONFIG.brandName}</span>
-          <span className="text-[#FAF8F5]/70">
-            {STORE_CONFIG.instagramHandle} · {STORE_CONFIG.location}
-          </span>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
