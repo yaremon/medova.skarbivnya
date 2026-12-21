@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { STORE_CONFIG } from '../config/store';
 import { useCart } from '../context/CartContext';
 import {
@@ -13,14 +13,38 @@ interface CheckoutModalProps {
   onClose: () => void;
 }
 
+interface CheckoutDraft {
+  customerName: string;
+  phone: string;
+  deliveryMethod: DeliveryMethod;
+  deliveryDetails: string;
+  comment: string;
+}
+
+const CHECKOUT_DRAFT_KEY = 'medova_skarbnivnya_checkout_draft_v1';
+
+function loadCheckoutDraft(): Partial<CheckoutDraft> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Partial<CheckoutDraft>;
+  } catch {
+    return {};
+  }
+}
+
 export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const { items, totalPriceUah, clearCart } = useCart();
+  const [initialDraft] = useState<Partial<CheckoutDraft>>(loadCheckoutDraft);
 
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('lviv_pickup');
-  const [deliveryDetails, setDeliveryDetails] = useState('');
-  const [comment, setComment] = useState('');
+  const [customerName, setCustomerName] = useState(initialDraft.customerName ?? '');
+  const [phone, setPhone] = useState(initialDraft.phone ?? '');
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(
+    initialDraft.deliveryMethod === 'nova_poshta' ? 'nova_poshta' : 'lviv_pickup'
+  );
+  const [deliveryDetails, setDeliveryDetails] = useState(initialDraft.deliveryDetails ?? '');
+  const [comment, setComment] = useState(initialDraft.comment ?? '');
   const [honeypot, setHoneypot] = useState('');
 
   const defaultPaymentChoice: PaymentChoice = !STORE_CONFIG.isLiveMode
@@ -33,6 +57,22 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedOrder, setSubmittedOrder] = useState<CreatedOrderResult | null>(null);
+
+  // Зберігаємо чернетку в sessionStorage (переживає F5, але зникає після закриття вкладки/браузера)
+  useEffect(() => {
+    try {
+      const draft: CheckoutDraft = {
+        customerName,
+        phone,
+        deliveryMethod,
+        deliveryDetails,
+        comment,
+      };
+      window.sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // Ігноруємо обмеження sessionStorage у приватному режимі
+    }
+  }, [customerName, phone, deliveryMethod, deliveryDetails, comment]);
 
   if (!isOpen) return null;
 
@@ -84,6 +124,18 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
       setSubmittedOrder(created);
       clearCart();
+
+      // Очищаємо поля та чернетку тільки після успішного замовлення
+      setCustomerName('');
+      setPhone('');
+      setDeliveryDetails('');
+      setComment('');
+      setHoneypot('');
+      try {
+        window.sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+      } catch {
+        // Ігноруємо
+      }
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -95,15 +147,10 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     }
   };
 
-  const handleResetAndClose = () => {
+  const handleClose = () => {
     if (isSubmitting) return;
     setSubmittedOrder(null);
     setErrorMessage(null);
-    setCustomerName('');
-    setPhone('');
-    setDeliveryDetails('');
-    setComment('');
-    setHoneypot('');
     onClose();
   };
 
@@ -127,7 +174,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
           </div>
           <button
             type="button"
-            onClick={handleResetAndClose}
+            onClick={handleClose}
             disabled={isSubmitting}
             aria-label="Закрити вікно"
             className="w-8 h-8 rounded-lg border border-[#333333] hover:border-[#D9822B] flex items-center justify-center text-sm cursor-pointer disabled:opacity-50"
@@ -195,7 +242,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
               <button
                 type="button"
-                onClick={handleResetAndClose}
+                onClick={handleClose}
                 className="w-full py-3 rounded-lg bg-[#1D1D1D] hover:bg-[#333333] text-[#FAF8F5] font-semibold text-sm cursor-pointer"
               >
                 Повернутися до каталогу
