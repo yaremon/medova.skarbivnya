@@ -1,6 +1,7 @@
 import type { Product } from '../types/product';
 
 export const PRODUCTS: Product[] = [
+  // ================= КЛАСИЧНИЙ МЕД =================
   {
     id: 'prod-wildflower',
     slug: 'med-riznotravya',
@@ -22,10 +23,10 @@ export const PRODUCTS: Product[] = [
         stockStatus: 'in_stock',
       },
       {
-        id: 'wf-250',
-        volumeLabel: '250 мл (≈ 350 г)',
-        weightGrams: 350,
-        priceUah: 170,
+        id: 'wf-300',
+        volumeLabel: '300 мл (≈ 420 г)',
+        weightGrams: 420,
+        priceUah: 200,
         stockStatus: 'in_stock',
       },
       {
@@ -44,6 +45,50 @@ export const PRODUCTS: Product[] = [
       },
     ],
   },
+  {
+    id: 'prod-rapeseed',
+    slug: 'med-ripakoviy',
+    name: 'Мед із ріпаку',
+    category: 'classic',
+    shortDescription:
+      'Світлий, делікатний весняний мед із дрібнокристалічною структурою. Має ніжний смак без різкої нудотності та легкий квітковий аромат.',
+    tastingNotes: ['Ніжна солодкість', 'Дрібна кристалізація', 'Легкий весняний аромат'],
+    ingredients: '100% натуральний ріпаковий мед власної пасіки.',
+    harvestYear: 2026,
+    imageUrl: '/images/rapeseed-honey.webp',
+    variants: [
+      {
+        id: 'rp-100',
+        volumeLabel: '100 мл (≈ 140 г)',
+        weightGrams: 140,
+        priceUah: 85,
+        stockStatus: 'in_stock',
+      },
+      {
+        id: 'rp-300',
+        volumeLabel: '300 мл (≈ 420 г)',
+        weightGrams: 420,
+        priceUah: 200,
+        stockStatus: 'in_stock',
+      },
+      {
+        id: 'rp-500',
+        volumeLabel: '500 мл (≈ 700 г)',
+        weightGrams: 700,
+        priceUah: 310,
+        stockStatus: 'in_stock',
+      },
+      {
+        id: 'rp-1000',
+        volumeLabel: '1 л (≈ 1.4 кг)',
+        weightGrams: 1400,
+        priceUah: 580,
+        stockStatus: 'in_stock',
+      },
+    ],
+  },
+
+  // ================= КРЕМ-МЕД =================
   {
     id: 'prod-rapeseed-creamed',
     slug: 'krem-med-ripakoviy',
@@ -65,22 +110,58 @@ export const PRODUCTS: Product[] = [
         stockStatus: 'in_stock',
       },
       {
-        id: 'cr-200',
-        volumeLabel: '200 мл (≈ 270 г)',
-        weightGrams: 270,
-        priceUah: 165,
-        stockStatus: 'in_stock',
-      },
-      {
         id: 'cr-300',
         volumeLabel: '300 мл (≈ 400 г)',
         weightGrams: 400,
         priceUah: 230,
-        stockStatus: 'preorder',
-        preorderNote: 'Нова партія кремується — відправка за 4 дні',
+        stockStatus: 'in_stock',
+      },
+      {
+        id: 'cr-500',
+        volumeLabel: '500 мл (≈ 675 г)',
+        weightGrams: 675,
+        priceUah: 360,
+        stockStatus: 'in_stock',
       },
     ],
   },
+  {
+    id: 'prod-wildflower-creamed',
+    slug: 'krem-med-riznotravya',
+    name: 'Крем-мед із різнотрав’я',
+    category: 'creamed',
+    shortDescription:
+      'Ароматний літній мед різнотрав’я у форматі ніжного крему. Зберігає насичений квітковий смак, але має м’яку пастоподібну консистенцію.',
+    tastingNotes: ['Насичений квітковий аромат', 'Шовковиста текстура', 'Карамельні ноти'],
+    ingredients: '100% збитий мед різнотрав’я без домішок та нагрівання.',
+    harvestYear: 2026,
+    imageUrl: '/images/creamed-wildflower.webp',
+    variants: [
+      {
+        id: 'cwf-100',
+        volumeLabel: '100 мл (≈ 135 г)',
+        weightGrams: 135,
+        priceUah: 95,
+        stockStatus: 'in_stock',
+      },
+      {
+        id: 'cwf-300',
+        volumeLabel: '300 мл (≈ 400 г)',
+        weightGrams: 400,
+        priceUah: 230,
+        stockStatus: 'in_stock',
+      },
+      {
+        id: 'cwf-500',
+        volumeLabel: '500 мл (≈ 675 г)',
+        weightGrams: 675,
+        priceUah: 360,
+        stockStatus: 'in_stock',
+      },
+    ],
+  },
+
+  // ================= МЕД ІЗ ГОРІХАМИ =================
   {
     id: 'prod-nuts-assorted',
     slug: 'med-z-smazhenimi-gorikhami',
@@ -116,6 +197,8 @@ export const PRODUCTS: Product[] = [
       },
     ],
   },
+
+  // ================= ПОДАРУНКОВІ БОКСИ =================
   {
     id: 'prod-gift-box',
     slug: 'podarunkoviy-nabir-skarbnivnya',
