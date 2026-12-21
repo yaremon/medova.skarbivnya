@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PRODUCTS } from './data/products';
 import { CartProvider, useCart } from './context/CartContext';
 import { Header } from './components/Header';
@@ -10,10 +10,35 @@ import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 
+const CHECKOUT_OPEN_KEY = 'medova_skarbnivnya_checkout_open_v1';
+
+function loadCheckoutOpen(hasItems: boolean): boolean {
+  if (typeof window === 'undefined' || !hasItems) return false;
+  try {
+    return window.sessionStorage.getItem(CHECKOUT_OPEN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 function StorefrontContent() {
   const { totalCount, addItem } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(() =>
+    loadCheckoutOpen(totalCount > 0)
+  );
+
+  useEffect(() => {
+    try {
+      if (isCheckoutOpen) {
+        window.sessionStorage.setItem(CHECKOUT_OPEN_KEY, 'true');
+      } else {
+        window.sessionStorage.removeItem(CHECKOUT_OPEN_KEY);
+      }
+    } catch {
+      // Ігноруємо обмеження sessionStorage у приватному режимі
+    }
+  }, [isCheckoutOpen]);
 
   const handleProceedToCheckout = () => {
     setIsCartOpen(false);
