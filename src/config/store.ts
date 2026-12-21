@@ -24,7 +24,7 @@ export interface StoreConfig {
 export const STORE_CONFIG: StoreConfig = {
   brandName: 'Медова Скарбівня',
   location: 'Львів та Львівська область',
-  isLiveMode: false,
+  isLiveMode: true,
   paymentMethods: {
     onlineAcquiring: false,
     ibanTransfer: false,
