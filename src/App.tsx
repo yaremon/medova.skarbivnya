@@ -46,7 +46,7 @@ function StorefrontContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1D1D1D]">
+    <div className="min-h-screen flex flex-col bg-[#141210] text-[#EFEAE2]">
       <Header
         cartCount={totalCount}
         onOpenCart={() => setIsCartOpen(true)}
