@@ -5,7 +5,7 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden bg-[#0E0C0A] text-[#EFEAE2]">
-      {/* Фонове фото справа, яке градієнтом розчиняється у темний фон */}
+      {/* Фонове фото справа — чітке, без opacity */}
       {!heroImageFailed && (
         <div className="absolute inset-0 pointer-events-none">
           <img
@@ -13,16 +13,17 @@ export function Hero() {
             alt=""
             aria-hidden="true"
             onError={() => setHeroImageFailed(true)}
-            className="w-full h-full object-cover object-right opacity-85"
+            className="w-full h-full object-cover object-right"
           />
-          {/* Градієнт зліва направо (щоб текст ідеально читався, а фото йшло в пустоту) */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0E0C0A] via-[#0E0C0A]/80 to-transparent" />
-          {/* М’який градієнт зверху і знизу */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0E0C0A] via-transparent to-[#0E0C0A]/40" />
+          {/* Легке затемнення тільки на телефоні, щоб текст читався */}
+          <div className="absolute inset-0 bg-[#0E0C0A]/55 md:bg-transparent" />
+          {/* Градієнт зсунутий вліво: на ПК банка справа лишається чистою */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E0C0A] from-15% via-[#0E0C0A]/55 via-35% to-transparent to-55%" />
+          {/* Тонкий перехід тільки по самому нижньому краю */}
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0E0C0A] to-transparent" />
         </div>
       )}
 
-      {/* Легке тепле світіння справа, поки немає файлу hero-honey.webp */}
       {heroImageFailed && (
         <div
           aria-hidden="true"
@@ -31,7 +32,7 @@ export function Hero() {
       )}
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-24">
-        <div className="max-w-xl space-y-5">
+        <div className="max-w-lg space-y-5">
           <p className="text-sm text-[#D4882A] font-medium">
             Сімейна пасіка на 15 вуликів, Львівщина
           </p>
