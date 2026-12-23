@@ -1,20 +1,17 @@
 import { useState } from 'react';
 import type { Product, ProductVariant } from '../types/product';
-import { StockBadge } from './StockBadge';
 
 interface ProductCardProps {
   product: Product;
   onAddToCart: (product: Product, variant: ProductVariant) => void;
+  onOpenDetails: (product: Product) => void;
 }
 
-const CATEGORY_LABELS: Record<Product['category'], string> = {
-  classic: 'Класичний мед',
-  creamed: 'Крем-мед',
-  nuts: 'Мед із горіхами',
-  gift_box: 'Подарунковий бокс',
-};
+function getShortVolume(label: string): string {
+  return label.split('(')[0].trim();
+}
 
-export function ProductCard({ product, onAddToCart }: ProductCardProps) {
+export function ProductCard({ product, onAddToCart, onOpenDetails }: ProductCardProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     product.variants[0]?.id ?? ''
   );
@@ -24,9 +21,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   const selectedVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
 
-  if (!selectedVariant) {
-    return null;
-  }
+  if (!selectedVariant) return null;
 
   const isOutOfStock = selectedVariant.stockStatus === 'out_of_stock';
   const isPreorder = selectedVariant.stockStatus === 'preorder';
@@ -39,109 +34,103 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   };
 
   return (
-    <article className="rounded-2xl border border-[#E5E0D8] bg-white overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#D9822B]/60 transition-colors">
+    <article className="rounded-xl border border-[#2E2924] bg-[#1E1B18] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#D4882A]/50">
       <div>
-        {/* Візуальний блок: реальне фото з public/images або темна вінтажна етикетка */}
-        <div className="bg-[#1D1D1D] text-[#FAF8F5] border-b border-[#333333] relative">
-          {!imageFailed && product.imageUrl && (
-            <div className="h-48 w-full overflow-hidden bg-[#242321]">
-              <img
-                src={product.imageUrl}
-                alt={product.name}
-                loading="lazy"
-                onError={() => setImageFailed(true)}
-                className="w-full h-full object-cover object-center"
-              />
+        {/* Фото 4:5 — клік відкриває деталі товару */}
+        <button
+          type="button"
+          onClick={() => onOpenDetails(product)}
+          className="block w-full aspect-[4/5] bg-[#181512] overflow-hidden relative cursor-pointer text-left group"
+          aria-label={`Детальніше про ${product.name}`}
+        >
+          {!imageFailed && product.imageUrl ? (
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              loading="lazy"
+              onError={() => setImageFailed(true)}
+              className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+              <span
+                className="text-xl text-[#EFEAE2]/80"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {product.name}
+              </span>
+              <span className="text-[11px] text-[#A89F94] mt-2">
+                {product.imageUrl}
+              </span>
             </div>
           )}
 
-          <div className="p-5">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <span className="text-[11px] uppercase tracking-wider text-[#D9822B] font-semibold">
-                {CATEGORY_LABELS[product.category]}
-              </span>
-              {product.badge && (
-                <span className="text-[11px] px-2 py-0.5 rounded bg-[#FAF8F5]/10 text-[#FAF8F5]/85">
-                  {product.badge}
-                </span>
-              )}
-            </div>
-
-            <h3
-              className="text-xl font-bold text-[#FAF8F5] leading-snug"
-              style={{ fontFamily: 'var(--font-display)' }}
+          {(isOutOfStock || isPreorder) && (
+            <span
+              className={`absolute top-3 left-3 text-xs px-2.5 py-1 rounded-md font-medium ${
+                isOutOfStock
+                  ? 'bg-[#141210]/90 text-[#A89F94] border border-[#2E2924]'
+                  : 'bg-[#141210]/90 text-[#D4882A] border border-[#D4882A]/40'
+              }`}
             >
-              {product.name}
-            </h3>
-            <p className="text-xs text-[#FAF8F5]/60 mt-1">
-              Врожай {product.harvestYear} · Тара: скло / чорна матова кришка
-            </p>
-          </div>
-        </div>
+              {isOutOfStock ? 'Немає в наявності' : 'Передзамовлення'}
+            </span>
+          )}
+        </button>
 
-        {/* Основний контент картки */}
-        <div className="p-5 space-y-4">
-          <p className="text-sm text-[#5A5550] leading-relaxed">
-            {product.shortDescription}
-          </p>
-
-          {/* Смакові ноти */}
-          <div className="flex flex-wrap gap-1.5">
-            {product.tastingNotes.map((note) => (
-              <span
-                key={note}
-                className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] text-[#1D1D1D]"
+        {/* Мінімалістичний блок інформації */}
+        <div className="p-4 sm:p-5 space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenDetails(product)}
+              className="text-left cursor-pointer group"
+            >
+              <h3
+                className="text-2xl font-semibold text-[#EFEAE2] leading-snug group-hover:text-[#D4882A] transition-colors"
+                style={{ fontFamily: 'var(--font-display)' }}
               >
-                {note}
-              </span>
-            ))}
+                {product.name}
+              </h3>
+            </button>
           </div>
 
-          {/* Вибір фасування */}
-          <div className="space-y-2 pt-1">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D1D1D]">
-              Оберіть фасування
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {product.variants.map((variant) => {
-                const isSelected = variant.id === selectedVariant.id;
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    onClick={() => setSelectedVariantId(variant.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#1D1D1D] text-[#FAF8F5] border-[#1D1D1D]'
-                        : 'bg-[#FAF8F5] text-[#1D1D1D] border-[#E5E0D8] hover:border-[#D9822B]'
-                    }`}
-                  >
-                    {variant.volumeLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Статус наявності обраного фасування */}
-          <div className="pt-1">
-            <StockBadge
-              status={selectedVariant.stockStatus}
-              preorderNote={selectedVariant.preorderNote}
-            />
+          {/* Короткий вибір об’єму */}
+          <div className="flex flex-wrap gap-1.5">
+            {product.variants.map((variant) => {
+              const isSelected = variant.id === selectedVariant.id;
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  onClick={() => setSelectedVariantId(variant.id)}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#EFEAE2] text-[#141210] border-[#EFEAE2]'
+                      : 'bg-[#141210] text-[#A89F94] border-[#2E2924] hover:border-[#D4882A] hover:text-[#EFEAE2]'
+                  }`}
+                >
+                  {getShortVolume(variant.volumeLabel)}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Нижній блок ціни та дії */}
-      <div className="px-5 py-4 bg-[#FAF8F5]/70 border-t border-[#E5E0D8] flex items-center justify-between gap-3">
+      {/* Нижній рядок: ціна + У кошик */}
+      <div className="px-4 sm:px-5 py-4 border-t border-[#2E2924] flex items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] text-[#5A5550]">
-            Вага нетто: {selectedVariant.weightGrams} г
-          </div>
-          <div className="text-xl font-bold text-[#1D1D1D]">
+          <div className="text-xl font-semibold text-[#EFEAE2]">
             {selectedVariant.priceUah} грн
           </div>
+          <button
+            type="button"
+            onClick={() => onOpenDetails(product)}
+            className="text-xs text-[#A89F94] hover:text-[#D4882A] transition-colors cursor-pointer"
+          >
+            Склад і опис
+          </button>
         </div>
 
         <button
@@ -150,14 +139,12 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
           onClick={handleAction}
           className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
             isOutOfStock
-              ? 'bg-[#E5E0D8] text-[#7A746E] cursor-not-allowed'
-              : isPreorder
-                ? 'bg-[#1D1D1D] hover:bg-[#333333] text-[#FAF8F5] cursor-pointer'
-                : 'bg-[#D9822B] hover:bg-[#C06E1E] text-[#1D1D1D] cursor-pointer'
+              ? 'bg-[#2E2924] text-[#A89F94] cursor-not-allowed'
+              : 'bg-[#D4882A] hover:bg-[#BE7620] text-[#141210] cursor-pointer'
           }`}
         >
           {isOutOfStock
-            ? 'Немає в наявності'
+            ? 'Закінчився'
             : addedFeedback
               ? 'Додано ✓'
               : isPreorder
