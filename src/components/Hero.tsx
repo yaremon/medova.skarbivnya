@@ -4,10 +4,34 @@ export function Hero() {
   const [heroImageFailed, setHeroImageFailed] = useState(false);
 
   return (
-    <section className="bg-[#141210] text-[#EFEAE2] border-b border-[#2E2924]">
-      <div className="max-w-6xl mx-auto px-4 py-10 md:py-16 grid md:grid-cols-12 gap-8 md:gap-12 items-center">
-        {/* Ліва колонка: короткий заголовок і головна дія */}
-        <div className="md:col-span-7 space-y-5">
+    <section className="relative overflow-hidden bg-[#0E0C0A] text-[#EFEAE2]">
+      {/* Фонове фото справа, яке градієнтом розчиняється у темний фон */}
+      {!heroImageFailed && (
+        <div className="absolute inset-0 pointer-events-none">
+          <img
+            src="/images/hero-honey.webp"
+            alt=""
+            aria-hidden="true"
+            onError={() => setHeroImageFailed(true)}
+            className="w-full h-full object-cover object-right opacity-85"
+          />
+          {/* Градієнт зліва направо (щоб текст ідеально читався, а фото йшло в пустоту) */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E0C0A] via-[#0E0C0A]/80 to-transparent" />
+          {/* М’який градієнт зверху і знизу */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0E0C0A] via-transparent to-[#0E0C0A]/40" />
+        </div>
+      )}
+
+      {/* Легке тепле світіння справа, поки немає файлу hero-honey.webp */}
+      {heroImageFailed && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_45%,rgba(212,136,42,0.16),transparent_55%)]"
+        />
+      )}
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-24">
+        <div className="max-w-xl space-y-5">
           <p className="text-sm text-[#D4882A] font-medium">
             Сімейна пасіка на 15 вуликів, Львівщина
           </p>
@@ -19,7 +43,7 @@ export function Hero() {
             Крафтовий мед без нагріву та посередників
           </h1>
 
-          <p className="text-[#A89F94] text-base sm:text-lg max-w-lg leading-relaxed">
+          <p className="text-[#C7BEB3] text-base sm:text-lg leading-relaxed">
             Відкачуємо невеликими партіями з власної пасіки: різнотрав’я, крем-мед
             холодного вимішування, смажені горіхи в меду та подарункові набори.
           </p>
@@ -33,36 +57,10 @@ export function Hero() {
             </a>
             <a
               href="#story"
-              className="px-5 py-3.5 rounded-lg border border-[#2E2924] hover:border-[#D4882A] text-[#EFEAE2] text-sm sm:text-base transition-colors"
+              className="px-5 py-3.5 rounded-lg border border-[#EFEAE2]/20 hover:border-[#D4882A] text-[#EFEAE2] text-sm sm:text-base transition-colors bg-[#0E0C0A]/40 backdrop-blur-xs"
             >
               Про пасіку
             </a>
-          </div>
-        </div>
-
-        {/* Права колонка: місце під головне фото (/public/images/hero-honey.webp) */}
-        <div className="md:col-span-5">
-          <div className="aspect-[4/5] sm:aspect-[4/3] md:aspect-[4/5] w-full rounded-xl overflow-hidden border border-[#2E2924] bg-[#1E1B18] flex items-center justify-center">
-            {!heroImageFailed ? (
-              <img
-                src="/images/hero-honey.webp"
-                alt="Медова Скарбівня — крафтовий мед у склі з чорними матовими кришками"
-                onError={() => setHeroImageFailed(true)}
-                className="w-full h-full object-cover object-center"
-              />
-            ) : (
-              <div className="p-8 text-center space-y-2">
-                <p
-                  className="text-2xl text-[#EFEAE2]"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  Медова Скарбівня
-                </p>
-                <p className="text-xs text-[#A89F94]">
-                  Додай фото: public/images/hero-honey.webp
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </div>

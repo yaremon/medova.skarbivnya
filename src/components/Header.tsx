@@ -16,7 +16,7 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#141210]/95 backdrop-blur-md text-[#EFEAE2] border-b border-[#2E2924]">
+    <header className="sticky top-0 z-40 bg-[#0E0C0A]/75 backdrop-blur-md text-[#EFEAE2] border-b border-[#EFEAE2]/10">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <a href="#" className="flex items-center gap-3 group">
           <span
@@ -34,7 +34,7 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
           </span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-8 text-sm text-[#A89F94]">
+        <nav className="hidden md:flex items-center gap-8 text-sm text-[#EFEAE2]/75">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -62,7 +62,7 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="Відкрити меню"
-            className="md:hidden p-2 rounded-lg border border-[#2E2924] text-[#EFEAE2] hover:border-[#D4882A] transition-colors"
+            className="md:hidden p-2 rounded-lg border border-[#EFEAE2]/15 text-[#EFEAE2] hover:border-[#D4882A] transition-colors"
           >
             {mobileMenuOpen ? '✕' : '☰'}
           </button>
@@ -70,7 +70,7 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
       </div>
 
       {mobileMenuOpen && (
-        <nav className="md:hidden border-t border-[#2E2924] bg-[#141210] px-4 py-3 flex flex-col gap-2 text-sm">
+        <nav className="md:hidden border-t border-[#EFEAE2]/10 bg-[#0E0C0A]/95 backdrop-blur-md px-4 py-3 flex flex-col gap-2 text-sm">
           {navLinks.map((link) => (
             <a
               key={link.href}
