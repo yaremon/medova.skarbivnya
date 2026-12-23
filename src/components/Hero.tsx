@@ -1,95 +1,68 @@
+import { useState } from 'react';
+
 export function Hero() {
+  const [heroImageFailed, setHeroImageFailed] = useState(false);
+
   return (
-    <section className="bg-[#1D1D1D] text-[#FAF8F5] border-b border-[#333333]">
-      <div className="max-w-6xl mx-auto px-4 py-14 md:py-20 grid md:grid-cols-12 gap-10 items-center">
-        {/* Ліва текстова колонка */}
-        <div className="md:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#D9822B]/40 bg-[#D9822B]/10 text-[#D9822B] text-xs font-medium tracking-wide">
-            <span>Сімейна пасіка на 15 вуликів · Врожай 2026</span>
-          </div>
+    <section className="bg-[#141210] text-[#EFEAE2] border-b border-[#2E2924]">
+      <div className="max-w-6xl mx-auto px-4 py-10 md:py-16 grid md:grid-cols-12 gap-8 md:gap-12 items-center">
+        {/* Ліва колонка: короткий заголовок і головна дія */}
+        <div className="md:col-span-7 space-y-5">
+          <p className="text-sm text-[#D4882A] font-medium">
+            Сімейна пасіка на 15 вуликів, Львівщина
+          </p>
 
           <h1
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight text-[#FAF8F5]"
+            className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight text-[#EFEAE2]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            Крафтовий мед із Львівщини — без домішок, нагріву та посередників
+            Крафтовий мед без нагріву та посередників
           </h1>
 
-          <p className="text-[#FAF8F5]/75 text-base sm:text-lg max-w-xl leading-relaxed">
-            Відкачуємо невеликими партіями з власних вуликів: ароматне різнотрав’я,
-            ніжний крем-мед холодного вимішування, добірні горіхи в меду та подарункові бокси
-            у склі з чорними матовими кришками.
+          <p className="text-[#A89F94] text-base sm:text-lg max-w-lg leading-relaxed">
+            Відкачуємо невеликими партіями з власної пасіки: різнотрав’я, крем-мед
+            холодного вимішування, смажені горіхи в меду та подарункові набори.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <a
               href="#catalog"
-              className="px-6 py-3.5 rounded-lg bg-[#D9822B] hover:bg-[#C06E1E] text-[#1D1D1D] font-semibold text-sm sm:text-base transition-colors"
+              className="px-6 py-3.5 rounded-lg bg-[#D4882A] hover:bg-[#BE7620] text-[#141210] font-semibold text-sm sm:text-base transition-colors"
             >
-              Обрати мед у каталозі
+              Обрати мед
             </a>
             <a
               href="#story"
-              className="px-6 py-3.5 rounded-lg border border-[#FAF8F5]/25 hover:border-[#D9822B] text-[#FAF8F5] text-sm sm:text-base transition-colors"
+              className="px-5 py-3.5 rounded-lg border border-[#2E2924] hover:border-[#D4882A] text-[#EFEAE2] text-sm sm:text-base transition-colors"
             >
-              Як працює наша пасіка
+              Про пасіку
             </a>
-          </div>
-
-          {/* Короткі факти довіри */}
-          <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[#333333] max-w-lg">
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-[#D9822B]">15</div>
-              <div className="text-xs text-[#FAF8F5]/65 mt-0.5">власних вуликів</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-[#D9822B]">100%</div>
-              <div className="text-xs text-[#FAF8F5]/65 mt-0.5">сирий негрітий мед</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-[#D9822B]">Львів</div>
-              <div className="text-xs text-[#FAF8F5]/65 mt-0.5">самовивіз та НП</div>
-            </div>
           </div>
         </div>
 
-        {/* Права декоративно-інформаційна картка в стилі етикетки */}
+        {/* Права колонка: місце під головне фото (/public/images/hero-honey.webp) */}
         <div className="md:col-span-5">
-          <div className="rounded-2xl border border-[#D9822B]/35 bg-[#252422] p-6 sm:p-8 relative overflow-hidden">
-            <div className="border border-[#FAF8F5]/15 rounded-xl p-6 space-y-5">
-              <div className="flex items-center justify-between text-xs uppercase tracking-widest text-[#D9822B]">
-                <span>Етикетка партії</span>
-                <span>№ 01 / 2026</span>
-              </div>
-
-              <div className="space-y-2">
-                <h2
-                  className="text-2xl font-semibold text-[#FAF8F5]"
+          <div className="aspect-[4/5] sm:aspect-[4/3] md:aspect-[4/5] w-full rounded-xl overflow-hidden border border-[#2E2924] bg-[#1E1B18] flex items-center justify-center">
+            {!heroImageFailed ? (
+              <img
+                src="/images/hero-honey.webp"
+                alt="Медова Скарбівня — крафтовий мед у склі з чорними матовими кришками"
+                onError={() => setHeroImageFailed(true)}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <div className="p-8 text-center space-y-2">
+                <p
+                  className="text-2xl text-[#EFEAE2]"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   Медова Скарбівня
-                </h2>
-                <p className="text-sm text-[#FAF8F5]/70 leading-relaxed">
-                  Кожна баночка фасується вручну. Чесні статуси наявності: якщо партія
-                  закінчилася або саме кремується — ви бачите точну дату наступної відправки.
+                </p>
+                <p className="text-xs text-[#A89F94]">
+                  Додай фото: public/images/hero-honey.webp
                 </p>
               </div>
-
-              <ul className="space-y-2.5 text-xs sm:text-sm text-[#FAF8F5]/85 border-t border-[#FAF8F5]/10 pt-4">
-                <li className="flex items-center justify-between">
-                  <span className="text-[#FAF8F5]/60">Фасування</span>
-                  <span>100 мл · 200 мл · 250 мл · 500 мл · 1 л</span>
-                </li>
-                <li className="flex items-center justify-between">
-                  <span className="text-[#FAF8F5]/60">Тара</span>
-                  <span>Скло, чорна матова кришка</span>
-                </li>
-                <li className="flex items-center justify-between">
-                  <span className="text-[#FAF8F5]/60">Локація</span>
-                  <span>Львівська область</span>
-                </li>
-              </ul>
-            </div>
+            )}
           </div>
         </div>
       </div>

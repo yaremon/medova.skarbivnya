@@ -1,2 +1,19 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+
+:root {
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #141210;
+  color: #EFEAE2;
+  font-family: var(--font-sans);
+}
+
+body {
+  background-color: #141210;
+  color: #EFEAE2;
+}
