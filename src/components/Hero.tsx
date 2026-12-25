@@ -5,7 +5,6 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden bg-[#0E0C0A] text-[#EFEAE2]">
-      {/* Фонове фото справа — чітке, без opacity */}
       {!heroImageFailed && (
         <div className="absolute inset-0 pointer-events-none">
           <img
@@ -15,11 +14,8 @@ export function Hero() {
             onError={() => setHeroImageFailed(true)}
             className="w-full h-full object-cover object-right"
           />
-          {/* Легке затемнення тільки на телефоні, щоб текст читався */}
           <div className="absolute inset-0 bg-[#0E0C0A]/55 md:bg-transparent" />
-          {/* Градієнт зсунутий вліво: на ПК банка справа лишається чистою */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#0E0C0A] from-15% via-[#0E0C0A]/55 via-35% to-transparent to-55%" />
-          {/* Тонкий перехід тільки по самому нижньому краю */}
           <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0E0C0A] to-transparent" />
         </div>
       )}
@@ -34,18 +30,18 @@ export function Hero() {
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-24">
         <div className="max-w-lg space-y-5">
           <p className="text-sm text-[#D4882A] font-medium">
-            Сімейна пасіка на 15 вуликів, Львівщина
+            Врожай 2026 · Львівщина
           </p>
 
           <h1
             className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight text-[#EFEAE2]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            Крафтовий мед без нагріву та посередників
+            Крафтовий мед із сімейної пасіки
           </h1>
 
           <p className="text-[#C7BEB3] text-base sm:text-lg leading-relaxed">
-            Відкачуємо невеликими партіями з власної пасіки: різнотрав’я, крем-мед
+            Відкачуємо невеликими партіями з власних вуликів: різнотрав’я, крем-мед
             холодного вимішування, смажені горіхи в меду та подарункові набори.
           </p>
 

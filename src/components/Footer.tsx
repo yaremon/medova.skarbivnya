@@ -2,61 +2,70 @@ import { STORE_CONFIG } from '../config/store';
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const instagramUsername = STORE_CONFIG.instagramHandle.replace(/^@/, '');
 
   return (
-    <footer className="bg-[#1D1D1D] text-[#FAF8F5] border-t border-[#333333]">
-      <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
-        <div className="space-y-2">
+    <footer className="bg-[#0E0C0A] text-[#EFEAE2] border-t border-[#2E2924]">
+      <div className="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+        <div className="space-y-2.5">
           <div
-            className="text-lg font-bold text-[#FAF8F5]"
+            className="text-xl font-semibold text-[#EFEAE2]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             {STORE_CONFIG.brandName}
           </div>
-          <p className="text-[#FAF8F5]/70 leading-relaxed">
-            Крафтовий мед, крем-мед, мед із горіхами та подарункові бокси з сімейної пасіки на 15
-            вуликів.
+          <p className="text-[#A89F94] leading-relaxed">
+            Крафтовий мед, крем-мед, смажені горіхи в меду та подарункові бокси.
+            Фасуємо вручну у склі на Львівщині.
           </p>
         </div>
 
-        <div className="space-y-2">
-          <div className="text-xs uppercase tracking-wider text-[#D9822B] font-semibold">
+        <div className="space-y-2.5">
+          <div className="text-xs uppercase tracking-wider text-[#D4882A] font-semibold">
             Навігація
           </div>
-          <ul className="space-y-1.5 text-[#FAF8F5]/80">
+          <ul className="space-y-2 text-[#A89F94]">
             <li>
-              <a href="#catalog" className="hover:text-[#D9822B] transition-colors">
+              <a href="#catalog" className="hover:text-[#EFEAE2] transition-colors">
                 Каталог продукції
               </a>
             </li>
             <li>
-              <a href="#story" className="hover:text-[#D9822B] transition-colors">
+              <a href="#story" className="hover:text-[#EFEAE2] transition-colors">
                 Про пасіку
               </a>
             </li>
             <li>
-              <a href="#faq" className="hover:text-[#D9822B] transition-colors">
-                Питання та доставка
+              <a href="#faq" className="hover:text-[#EFEAE2] transition-colors">
+                Доставка і питання
               </a>
             </li>
           </ul>
         </div>
 
-        <div className="space-y-2">
-          <div className="text-xs uppercase tracking-wider text-[#D9822B] font-semibold">
-            Контакти та режим
+        <div className="space-y-2.5">
+          <div className="text-xs uppercase tracking-wider text-[#D4882A] font-semibold">
+            Контакти та доставка
           </div>
-          <p className="text-[#FAF8F5]/80">{STORE_CONFIG.location}</p>
-          <p className="text-[#FAF8F5]/80">Instagram: {STORE_CONFIG.instagramHandle}</p>
-          <p className="text-xs text-[#FAF8F5]/60 pt-1">
-            {STORE_CONFIG.isLiveMode
-              ? 'Онлайн-прийом замовлень увімкнено'
-              : 'Локальна збірка (без ФОП та онлайн-оплати)'}
+          <p className="text-[#A89F94]">{STORE_CONFIG.location}</p>
+          <p className="text-[#A89F94]">
+            Instagram:{' '}
+            <a
+              href={`https://instagram.com/${instagramUsername}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#EFEAE2] hover:text-[#D4882A] transition-colors"
+            >
+              {STORE_CONFIG.instagramHandle}
+            </a>
+          </p>
+          <p className="text-xs text-[#A89F94]/75 pt-1">
+            Самовивіз у Львові та відправка Новою Поштою по Україні
           </p>
         </div>
       </div>
 
-      <div className="border-t border-[#333333] py-4 px-4 text-xs text-[#FAF8F5]/55">
+      <div className="border-t border-[#2E2924] py-4 px-4 text-xs text-[#A89F94]/70">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© {year} {STORE_CONFIG.brandName}</span>
           <span>Усі права захищено</span>

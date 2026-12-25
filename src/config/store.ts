@@ -2,8 +2,8 @@ export interface StoreConfig {
   brandName: string;
   location: string;
   /**
-   * false — локальний режим (замовлення зберігаються в браузері / імітація відправки, без онлайн-еквайрингу).
-   * true — продакшн-режим (реальна база даних, Telegram-сповіщення та прийом оплат).
+   * - false — локальний режим (замовлення зберігаються в браузері / імітація відправки, без онлайн-еквайрингу).
+   * - true — продакшн-режим (реальна база даних, Telegram-сповіщення та прийом оплат).
    */
   isLiveMode: boolean;
   paymentMethods: {
@@ -37,5 +37,5 @@ export const STORE_CONFIG: StoreConfig = {
     bankName: 'АТ «Універсал Банк» (Monobank)',
   },
   contactPhone: '+380 (00) 000-00-00',
-  instagramHandle: '@medova.skarbnivnya',
+  instagramHandle: '@medova_skarbivnya',
 };

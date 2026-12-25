@@ -8,6 +8,7 @@ interface HeaderProps {
 
 export function Header({ cartCount, onOpenCart }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const navLinks = [
     { href: '#catalog', label: 'Каталог' },
@@ -19,13 +20,22 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
     <header className="sticky top-0 z-40 bg-[#0E0C0A]/75 backdrop-blur-md text-[#EFEAE2] border-b border-[#EFEAE2]/10">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <a href="#" className="flex items-center gap-3 group">
-          <span
-            aria-hidden="true"
-            className="w-8 h-8 rounded-full border border-[#D4882A]/50 flex items-center justify-center text-[#D4882A] text-sm font-semibold"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            МС
-          </span>
+          {!logoFailed ? (
+            <img
+              src="/images/logo-emblem.png"
+              alt={STORE_CONFIG.brandName}
+              onError={() => setLogoFailed(true)}
+              className="w-10 h-10 object-contain shrink-0"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="w-9 h-9 rounded-full border border-[#D4882A]/50 flex items-center justify-center text-[#D4882A] text-sm font-semibold shrink-0"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              МС
+            </span>
+          )}
           <span
             className="font-semibold tracking-wide text-lg sm:text-xl leading-none text-[#EFEAE2] group-hover:text-[#D4882A] transition-colors"
             style={{ fontFamily: 'var(--font-display)' }}
